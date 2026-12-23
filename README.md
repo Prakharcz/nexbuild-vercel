@@ -26,6 +26,7 @@
   - [Option 1: Instant Standalone Web App](#option-1-instant-standalone-web-app)
   - [Option 2: Docker Compose (Full Stack)](#option-2-docker-compose-full-stack)
   - [Option 3: Local Bare-Metal (Python + Node.js)](#option-3-local-bare-metal-python--nodejs)
+  - [Option 4: https://nexbuild-vercel.vercel.app/]
 - [🎨 Theme Color Palettes](#-theme-color-palettes)
 - [📊 Sample Scenario Presets](#-sample-scenario-presets)
 - [🏛️ System Architecture](#-system-architecture)
