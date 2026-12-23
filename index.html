@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisFinance | AI-Powered Personal Finance & Financial Risk Agent</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for interactive analytics & forecasting -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 500: '#10b981', 600: '#059669' },
+            slate: { 850: '#151f32', 950: '#090d16' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Light Mode as Default Styles */
+    body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.light body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    html.light .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+    }
+    html.light .sub-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Dark Mode Overrides */
+    html.dark body {
+      background-color: #0b0f19;
+      color: #f1f5f9;
+    }
+    html.dark .glass-card {
+      background: rgba(22, 30, 49, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+    html.dark .sub-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #1e293b; }
+
+    /* Hover-expand side pane transitions */
+    .sidebar-hover-rail {
+      transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease;
+    }
+    .sidebar-label {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+  </style>
+  <style id="dynamic-palette-style"></style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- TOP NAVBAR -->
+  <header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 backdrop-blur sticky top-0 z-40 px-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+        <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <span class="font-bold text-lg tracking-tight flex items-center gap-2 text-slate-900 dark:text-white">
+          Aegis<span class="text-emerald-500">Finance</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium">
+            AI Risk & Cash Flow Agent
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Scenario Selector Dropdown -->
+      <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-xl shadow-sm">
+        <i data-lucide="layers" class="w-3.5 h-3.5 text-emerald-500"></i>
+        <label for="scenario-select" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hidden xl:inline">Scenario:</label>
+        <select id="scenario-select" onchange="loadScenario(this.value)" class="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+          <option value="default">Default: Mixed Statement</option>
+          <option value="healthy">Profile 1: Stable Saver (Low Risk • 92 Score)</option>
+          <option value="subscriptions">Profile 2: Subscription Creep & Price Hikes</option>
+          <option value="anomalies">Profile 3: Volatile Outliers (IQR / Z-Score Spikes)</option>
+          <option value="crunch">Profile 4: Liquidity Crunch (High Risk Alert)</option>
+        </select>
+      </div>
+
+      <!-- Theme Color Palette Picker -->
+      <div class="relative">
+        <button 
+          onclick="togglePalettePopover(event)" 
+          id="palette-toggle-btn" 
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition shadow-sm flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+          title="Select Theme Color Palette"
+        >
+          <span id="current-palette-swatch" class="w-3.5 h-3.5 rounded-full ring-2 ring-white dark:ring-slate-900 shadow-sm transition-transform scale-100" style="background-color: #10b981;"></span>
+          <i data-lucide="palette" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"></i>
+          <span class="hidden md:inline font-semibold">Theme Color</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+        </button>
+
+        <!-- Color Palette Popover -->
+        <div 
+          id="palette-popover" 
+          class="hidden absolute right-0 mt-2 w-80 glass-card rounded-2xl p-4 shadow-2xl z-50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+          onclick="event.stopPropagation()"
+        >
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-slate-500"></i> Color Palette
+              </h4>
+              <p class="text-[10px] text-slate-400">Select accent color for charts & UI</p>
+            </div>
+            <span id="palette-name-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full transition-all">Emerald</span>
+          </div>
+
+          <!-- Color Swatches Grid -->
+          <div class="grid grid-cols-4 gap-2 mb-3" id="palette-grid">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Live UI Preview Box -->
+          <div class="p-2.5 rounded-xl sub-card text-[11px] space-y-1.5 mb-3">
+            <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Live Preview</div>
+            <div class="flex items-center justify-between gap-2">
+              <button class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500 text-slate-950 shadow-sm">Button</button>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Active Pill</span>
+              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">+$3,200.00</span>
+            </div>
+          </div>
+
+          <!-- Custom Hex Color Row -->
+          <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <label for="custom-color-input" class="relative cursor-pointer group" title="Open color picker">
+                <input type="color" id="custom-color-input" onchange="handleCustomColorPicker(this.value)" class="sr-only" />
+                <div class="w-7 h-7 rounded-xl border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-gradient-to-tr from-rose-500 via-amber-400 to-indigo-500 shadow-sm group-hover:scale-105 transition">
+                  <i data-lucide="pipette" class="w-3.5 h-3.5 text-white drop-shadow"></i>
+                </div>
+              </label>
+              <div>
+                <span class="text-xs font-semibold block leading-tight">Custom Color</span>
+                <span class="text-[10px] text-slate-400">HEX color picker</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+              <span class="text-slate-400 text-xs font-mono">#</span>
+              <input 
+                type="text" 
+                id="custom-hex-text" 
+                placeholder="10b981" 
+                maxlength="6" 
+                oninput="handleHexInput(this.value)"
+                class="w-16 bg-transparent text-xs font-mono text-slate-900 dark:text-white uppercase focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Light / Dark Mode Toggle Button -->
+      <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-500 dark:hover:text-emerald-400 transition shadow-sm flex items-center gap-1.5 text-xs font-medium" title="Switch between Light & Dark Mode">
+        <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        <span id="theme-text" class="hidden sm:inline">Dark Mode</span>
+      </button>
+
+      <button onclick="resetToSampleData()" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5" title="Reset current scenario data">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER (WITH HOVER-VISIBLE SIDEBAR) -->
+  <div class="flex-1 flex max-w-7xl mx-auto w-full relative">
+
+    <!-- SIDEBAR NAV (VISIBLE / EXPANDS ON HOVER) -->
+    <aside
+      id="sidebar"
+      class="sidebar-hover-rail group fixed md:sticky top-16 h-[calc(100vh-4rem)] z-30 w-16 hover:w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-2.5 space-y-1.5 shrink-0 flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-2xl"
+    >
+      <div class="space-y-1">
+        <div class="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap overflow-hidden">
+          Navigation Menu
+        </div>
+
+        <!-- Tab Buttons -->
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 transition-all">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-label whitespace-nowrap opacity-0 group-hover:opacity-100">Dashboard</span>
+        </button>
+
+        <button onclick="switchTab('transactions')" id="nav-transactions" class="nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-all">
+          <i data-lucide="receipt" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-label whitespace-nowrap opacity-0 group-hover:opacity-100">Transactions</span>
+        </button>
+
+        <button onclick="switchTab('upload')" id="nav-upload" class="nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-all">
+          <i data-lucide="upload-cloud" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-label whitespace-nowrap opacity-0 group-hover:opacity-100">Upload Bank CSV</span>
+        </button>
+
+        <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-all">
+          <i data-lucide="pie-chart" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-label whitespace-nowrap opacity-0 group-hover:opacity-100">Analytics & Recurring</span>
+        </button>
+
+        <button onclick="switchTab('goals')" id="nav-goals" class="nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-all">
+          <i data-lucide="target" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-label whitespace-nowrap opacity-0 group-hover:opacity-100">Savings Goals</span>
+        </button>
+
+        <button onclick="switchTab('recommendations')" id="nav-recommendations" class="nav-btn w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-all">
+          <i data-lucide="sparkles" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-label whitespace-nowrap opacity-0 group-hover:opacity-100">AI Recommendations</span>
+        </button>
+      </div>
+
+      <!-- Hover hint footer -->
+      <div class="p-2 sub-card rounded-xl text-[11px] text-slate-500 dark:text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap overflow-hidden">
+        <p class="font-bold text-slate-700 dark:text-slate-200">Hover Sidebar Active</p>
+        <p class="text-[10px] text-slate-400">Hover over edge to expand</p>
+      </div>
+    </aside>
+
+    <!-- CONTENT BODY -->
+    <main class="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto w-full min-w-0">
+
+      <!-- ================= PAGE: DASHBOARD ================= -->
+      <section id="page-dashboard" class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Financial Risk Cockpit</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Real-time liquidity telemetry, spending anomaly detection, and cash flow forecast.</p>
+          </div>
+        </div>
+
+        <!-- 4 Metric Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card p-5 rounded-2xl">
+            <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Total Income <i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i></div>
+            <p id="stat-income" class="text-2xl font-bold text-slate-900 dark:text-white mt-2">$0.00</p>
+            <p class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium">Direct deposits & inflows</p>
+          </div>
+          <div class="glass-card p-5 rounded-2xl">
+            <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Total Expenses <i data-lucide="trending-down" class="w-4 h-4 text-rose-500"></i></div>
+            <p id="stat-expenses" class="text-2xl font-bold text-slate-900 dark:text-white mt-2">$0.00</p>
+            <p class="text-[11px] text-rose-600 dark:text-rose-400 mt-1 font-medium">Living expenses & subscriptions</p>
+          </div>
+          <div class="glass-card p-5 rounded-2xl">
+            <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Net Cash Flow <i data-lucide="dollar-sign" class="w-4 h-4 text-blue-500"></i></div>
+            <p id="stat-net" class="text-2xl font-bold text-slate-900 dark:text-white mt-2">$0.00</p>
+            <p id="stat-net-sub" class="text-[11px] text-blue-600 dark:text-blue-400 mt-1 font-medium">Net accumulated reserve</p>
+          </div>
+          <div class="glass-card p-5 rounded-2xl">
+            <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Savings Rate <i data-lucide="shield-check" class="w-4 h-4 text-purple-500"></i></div>
+            <p id="stat-rate" class="text-2xl font-bold text-slate-900 dark:text-white mt-2">0%</p>
+            <p class="text-[11px] text-purple-600 dark:text-purple-400 mt-1 font-medium">Retained income ratio</p>
+          </div>
+        </div>
+
+        <!-- Risk Score Gauge & Forecast Chart Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Risk Gauge Card -->
+          <div class="glass-card p-6 rounded-2xl flex flex-col items-center justify-between text-center">
+            <div class="flex justify-between items-center w-full mb-2">
+              <span class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Financial Risk Score</span>
+              <span id="risk-badge" class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Low Risk</span>
+            </div>
+            
+            <div class="relative my-4 w-36 h-36 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="56" stroke="#e2e8f0" class="dark:stroke-slate-800" stroke-width="10" fill="transparent"></circle>
+                <circle id="risk-svg-meter" cx="70" cy="70" r="56" stroke="#10b981" stroke-width="10" stroke-dasharray="351.8" stroke-dashoffset="70" stroke-linecap="round" fill="transparent" class="transition-all duration-1000"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="risk-score-num" class="text-3xl font-extrabold text-slate-900 dark:text-white">82</span>
+                <span class="text-[10px] text-slate-500 dark:text-slate-400">/ 100 Score</span>
+              </div>
+            </div>
+
+            <div class="w-full space-y-2 text-xs pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                <span>Liquidity Runway:</span>
+                <span id="risk-runway-val" class="text-slate-800 dark:text-slate-200 font-semibold font-mono">4.2 months</span>
+              </div>
+              <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                <span>Spending Volatility:</span>
+                <span id="risk-volatility-val" class="text-slate-800 dark:text-slate-200 font-semibold font-mono">CV: 0.28 (Stable)</span>
+              </div>
+              <div class="flex justify-between text-slate-500 dark:text-slate-400">
+                <span>Savings Margin:</span>
+                <span id="risk-margin-val" class="text-emerald-600 dark:text-emerald-400 font-semibold font-mono">+38.5%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 30-Day Forecast Chart -->
+          <div class="lg:col-span-2 glass-card p-6 rounded-2xl flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">30-Day Cash Flow & Account Balance Projection</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Moving average spending combined with scheduled recurring commitments.</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Projected 30-Day Balance</span>
+                <p id="forecast-end-val" class="text-base font-bold text-emerald-600 dark:text-emerald-400">$0.00</p>
+              </div>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="forecastChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Month over Month Chart & Anomalies -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 glass-card p-6 rounded-2xl">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-1">Month-Over-Month Performance</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Comparison of total monthly income vs total expenditures.</p>
+            <div class="h-64 w-full">
+              <canvas id="momChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Flagged Anomalies Card -->
+          <div class="glass-card p-6 rounded-2xl flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i> Flagged Outliers
+                </h3>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-semibold">IQR / Z-Score</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Statistically anomalous charges flagged for review.</p>
+              <div id="anomalies-list" class="space-y-2.5">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+            <button onclick="switchTab('transactions')" class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 font-semibold flex items-center justify-between">
+              <span>View All In Transactions Table</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: TRANSACTIONS ================= -->
+      <section id="page-transactions" class="space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Transactions</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Browse, filter by category, edit classifications, and examine flagged anomalies.</p>
+          </div>
+          <button onclick="openAddTxModal()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Transaction
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row gap-3 items-center">
+          <div class="relative flex-1 w-full">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="tx-search-input" oninput="renderTransactions()" type="text" placeholder="Search merchant, description, or amount..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <select id="tx-category-select" onchange="renderTransactions()" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-500">
+            <option value="ALL">All Categories</option>
+            <option value="Income">Income</option>
+            <option value="Housing">Housing</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Food & Dining">Food & Dining</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Transportation">Transportation</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health & Fitness">Health & Fitness</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Uncategorized">Uncategorized</option>
+          </select>
+          <button id="tx-anomaly-filter-btn" onclick="toggleAnomalyFilter()" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span id="tx-anomaly-btn-text">Anomalies Only</span>
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase">
+                <tr>
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-4">Description</th>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4 text-right">Amount</th>
+                  <th class="py-3 px-4 text-center">Status</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: UPLOAD ================= -->
+      <section id="page-upload" class="space-y-6 hidden">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Upload Bank CSV Statement</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Drag and drop your statement file for automatic parsing, categorization, and statistical outlier scanning.</p>
+        </div>
+
+        <div id="upload-dropzone" ondragover="event.preventDefault(); this.classList.add('border-emerald-500');" ondragleave="this.classList.remove('border-emerald-500');" ondrop="handleDrop(event)" class="border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-700 rounded-3xl p-10 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-900/40 transition shadow-sm">
+          <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4 text-emerald-500">
+            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-1">Drag & Drop bank CSV statement here</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mb-4">Supports Chase, Bank of America, Wells Fargo, and generic banking export formats.</p>
+          <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 transition">
+            Browse Files
+            <input type="file" accept=".csv" onchange="handleFileSelect(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div id="upload-result-box" class="glass-card p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hidden space-y-2">
+          <h4 class="font-bold text-sm flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Ingestion Successful</h4>
+          <p id="upload-result-msg" class="text-xs text-slate-600 dark:text-slate-300"></p>
+        </div>
+
+        <!-- Sample Datasets Grid -->
+        <div class="space-y-3 pt-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="folder-archive" class="w-4 h-4 text-emerald-500"></i>
+              <span>Included Sample Datasets (Overview of All Features)</span>
+            </h3>
+            <span class="text-xs text-slate-500">Click to instantly load or download CSV</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <!-- Dataset 1 -->
+            <div class="glass-card p-4 rounded-xl flex flex-col justify-between space-y-2.5 hover:border-emerald-500/50 transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900 dark:text-white">Profile 1: Stable High Saver</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">Low Risk • 92 Score</span>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 mt-1">High consistent salary, $2,000 monthly investments, predictable expenses, and 8+ months cash buffer.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="loadScenario('healthy')" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-1.5 rounded-lg text-xs transition">Load Scenario</button>
+                <button onclick="downloadCSV('healthy')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-500 border border-slate-200 dark:border-slate-700" title="Download CSV"><i data-lucide="download" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Dataset 2 -->
+            <div class="glass-card p-4 rounded-xl flex flex-col justify-between space-y-2.5 hover:border-emerald-500/50 transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900 dark:text-white">Profile 2: Subscription Creep</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20">Price Spikes Detected</span>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 mt-1">8 recurring digital subscriptions. Demonstrates Netflix +25% hike, gym +31% hike, and +525% promo rate jumps.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="loadScenario('subscriptions')" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-1.5 rounded-lg text-xs transition">Load Scenario</button>
+                <button onclick="downloadCSV('subscriptions')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-500 border border-slate-200 dark:border-slate-700" title="Download CSV"><i data-lucide="download" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Dataset 3 -->
+            <div class="glass-card p-4 rounded-xl flex flex-col justify-between space-y-2.5 hover:border-emerald-500/50 transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900 dark:text-white">Profile 3: Volatile Outliers</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20">IQR / Z-Score Anomalies</span>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 mt-1">Erratic weekly spending with severe statistical spikes ($2,450 dental surgery, $1,850 transmission repair, $1,120 splurge).</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="loadScenario('anomalies')" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-1.5 rounded-lg text-xs transition">Load Scenario</button>
+                <button onclick="downloadCSV('anomalies')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-500 border border-slate-200 dark:border-slate-700" title="Download CSV"><i data-lucide="download" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- Dataset 4 -->
+            <div class="glass-card p-4 rounded-xl flex flex-col justify-between space-y-2.5 hover:border-emerald-500/50 transition">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900 dark:text-white">Profile 4: Liquidity Crunch</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20">High Risk • 32 Score</span>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 mt-1">Living paycheck-to-paycheck with &lt; 0.6 months runway, high food delivery drain, and downward cash burn projection.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <button onclick="loadScenario('crunch')" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-1.5 rounded-lg text-xs transition">Load Scenario</button>
+                <button onclick="downloadCSV('crunch')" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-500 border border-slate-200 dark:border-slate-700" title="Download CSV"><i data-lucide="download" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: ANALYTICS ================= -->
+      <section id="page-analytics" class="space-y-6 hidden">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Spending Analytics & Recurring Subscriptions</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Category allocations and recurring merchant interval cadences.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="glass-card p-6 rounded-2xl flex flex-col items-center">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-2 self-start">Expense Distribution</h3>
+            <div class="h-64 w-full">
+              <canvas id="categoryDoughnutChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 glass-card p-6 rounded-2xl">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-4">Category Spend Breakdown</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">
+                  <tr>
+                    <th class="py-2.5 px-3">Category</th>
+                    <th class="py-2.5 px-3 text-right">Total Spent</th>
+                    <th class="py-2.5 px-3 text-right">Budget Share</th>
+                    <th class="py-2.5 px-3 text-center">Transactions</th>
+                  </tr>
+                </thead>
+                <tbody id="category-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                  <!-- Populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recurring Subscriptions Table -->
+        <div class="glass-card p-6 rounded-2xl">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-500"></i>
+                <span>Detected Recurring Subscriptions & Cash Flows</span>
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Algorithmically grouped by merchant frequency and interval days.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">
+                <tr>
+                  <th class="py-2.5 px-3">Merchant / Stream</th>
+                  <th class="py-2.5 px-3">Category</th>
+                  <th class="py-2.5 px-3 text-center">Cadence</th>
+                  <th class="py-2.5 px-3 text-right">Avg Amount</th>
+                  <th class="py-2.5 px-3 text-center">Frequency Alert</th>
+                </tr>
+              </thead>
+              <tbody id="recurring-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                <!-- Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE: GOALS ================= -->
+      <section id="page-goals" class="space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Savings Goals</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Capital benchmarks, completion pacing, and monthly required funding.</p>
+          </div>
+          <button onclick="openAddGoalModal()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> New Goal
+          </button>
+        </div>
+
+        <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated -->
+        </div>
+      </section>
+
+      <!-- ================= PAGE: RECOMMENDATIONS ================= -->
+      <section id="page-recommendations" class="space-y-6 hidden">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <span>AI Risk Advisory & Human Approval</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium">Human-in-the-Loop</span>
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Actions require explicit confirmation before execution. All decisions enter an immutable audit trail.</p>
+          </div>
+        </div>
+
+        <!-- 2 Sub-Tabs -->
+        <div class="flex gap-6 border-b border-slate-200 dark:border-slate-800">
+          <button onclick="switchRecTab('active')" id="rec-tab-active" class="pb-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Pending Recommendations (<span id="pending-recs-count">0</span>)
+          </button>
+          <button onclick="switchRecTab('audit')" id="rec-tab-audit" class="pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4"></i> Decision Audit Log (<span id="audit-logs-count">0</span>)
+          </button>
+        </div>
+
+        <div id="rec-pane-active" class="space-y-4">
+          <!-- Populated with recommendations -->
+        </div>
+
+        <div id="rec-pane-audit" class="glass-card rounded-2xl overflow-hidden hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">
+              <tr>
+                <th class="py-3 px-4">Timestamp</th>
+                <th class="py-3 px-4">Action Taken</th>
+                <th class="py-3 px-4">Target Recommendation</th>
+                <th class="py-3 px-4">Decision Notes</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <!-- Populated with audit logs -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- CONFIRMATION MODAL (HUMAN-IN-THE-LOOP APPROVAL) -->
+  <div id="approval-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="font-bold text-slate-900 dark:text-white text-base">Confirm Human-in-the-Loop Decision</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Target Recommendation:</p>
+        <p id="modal-rec-title" class="font-semibold text-slate-900 dark:text-white text-sm mt-0.5"></p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Action to execute:</p>
+        <span id="modal-action-badge" class="inline-block mt-1 font-mono text-xs px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">ACTED_ON</span>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Decision Reason / Audit Notes (Optional)</label>
+        <textarea id="modal-notes" rows="2" placeholder="e.g. Canceled subscription or adjusted budget allocation..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
+      </div>
+      <div class="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">Cancel</button>
+        <button onclick="confirmApprovalDecision()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">Record & Log Decision</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD TRANSACTION MODAL -->
+  <div id="add-tx-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="font-bold text-slate-900 dark:text-white text-base">Add New Transaction</h3>
+        <button onclick="closeAddTxModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Date</label>
+          <input id="add-tx-date" type="date" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2 text-xs text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Description</label>
+          <input id="add-tx-desc" type="text" placeholder="e.g. Trader Joe's Groceries" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2 text-xs text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Amount (+ for income, - for expense)</label>
+          <input id="add-tx-amount" type="number" step="0.01" placeholder="-65.50" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2 text-xs text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
+          <select id="add-tx-category" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2 text-xs text-slate-900 dark:text-white">
+            <option value="Groceries">Groceries</option>
+            <option value="Food & Dining">Food & Dining</option>
+            <option value="Housing">Housing</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Transportation">Transportation</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health & Fitness">Health & Fitness</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Income">Income</option>
+            <option value="Uncategorized">Uncategorized</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="closeAddTxModal()" class="px-4 py-2 rounded-xl text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">Cancel</button>
+        <button onclick="submitNewTx()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">Save Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD SAVINGS GOAL MODAL -->
+  <div id="add-goal-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+            <i data-lucide="target" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base">New Savings Goal</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Track and fund a targeted financial milestone</p>
+          </div>
+        </div>
+        <button onclick="closeAddGoalModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Goal Name</label>
+          <input id="add-goal-name" type="text" placeholder="e.g. Home Down Payment or Emergency Reserve" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Target Amount ($)</label>
+            <input id="add-goal-target" type="number" step="10" placeholder="10000" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current Saved ($)</label>
+            <input id="add-goal-current" type="number" step="10" placeholder="0" value="0" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+            <select id="add-goal-category" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+              <option value="Emergency Fund">Emergency Fund</option>
+              <option value="Home & Real Estate">Home & Real Estate</option>
+              <option value="Travel & Vacation">Travel & Vacation</option>
+              <option value="Vehicle Purchase">Vehicle Purchase</option>
+              <option value="Education">Education</option>
+              <option value="Retirement & Wealth">Retirement & Wealth</option>
+              <option value="Personal Milestone">Personal Milestone</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Target Date</label>
+            <input id="add-goal-date" type="date" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="closeAddGoalModal()" class="px-4 py-2 rounded-xl text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">Cancel</button>
+        <button onclick="submitNewGoal()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-sm">Save Goal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT STATE, THEME TOGGLING & ALGORITHMS -->
+  <script>
+    // Theme Management: Light Mode as Default
+    let currentTheme = localStorage.getItem('aegis_theme') || 'light';
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem('aegis_theme', theme);
+      const htmlEl = document.documentElement;
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+
+      if (theme === 'dark') {
+        htmlEl.classList.remove('light');
+        htmlEl.classList.add('dark');
+        if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+        if (themeText) themeText.textContent = 'Light Mode';
+      } else {
+        htmlEl.classList.remove('dark');
+        htmlEl.classList.add('light');
+        if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+        if (themeText) themeText.textContent = 'Dark Mode';
+      }
+      lucide.createIcons();
+
+      // Refresh charts with theme-appropriate colors
+      if (typeof renderDashboard === 'function') {
+        renderDashboard();
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+    }
+
+    // ==========================================
+    // THEME COLOR PALETTES DEFINITIONS
+    // ==========================================
+    const THEME_PALETTES = {
+      emerald: {
+        key: 'emerald',
+        name: 'Emerald Green',
+        shortName: 'Emerald',
+        primary: '#10b981',
+        hover: '#059669',
+        secondary: '#14b8a6',
+        light: 'rgba(16, 185, 129, 0.12)',
+        border: 'rgba(16, 185, 129, 0.25)',
+        glow: 'rgba(16, 185, 129, 0.3)'
+      },
+      sapphire: {
+        key: 'sapphire',
+        name: 'Sapphire Blue',
+        shortName: 'Sapphire',
+        primary: '#2563eb',
+        hover: '#1d4ed8',
+        secondary: '#06b6d4',
+        light: 'rgba(37, 99, 235, 0.12)',
+        border: 'rgba(37, 99, 235, 0.25)',
+        glow: 'rgba(37, 99, 235, 0.3)'
+      },
+      violet: {
+        key: 'violet',
+        name: 'Electric Violet',
+        shortName: 'Violet',
+        primary: '#8b5cf6',
+        hover: '#7c3aed',
+        secondary: '#ec4899',
+        light: 'rgba(139, 92, 246, 0.12)',
+        border: 'rgba(139, 92, 246, 0.25)',
+        glow: 'rgba(139, 92, 246, 0.3)'
+      },
+      amber: {
+        key: 'amber',
+        name: 'Sunset Amber',
+        shortName: 'Amber',
+        primary: '#f59e0b',
+        hover: '#d97706',
+        secondary: '#f97316',
+        light: 'rgba(245, 158, 11, 0.12)',
+        border: 'rgba(245, 158, 11, 0.25)',
+        glow: 'rgba(245, 158, 11, 0.3)'
+      },
+      rose: {
+        key: 'rose',
+        name: 'Ruby Rose',
+        shortName: 'Rose',
+        primary: '#f43f5e',
+        hover: '#e11d48',
+        secondary: '#fb7185',
+        light: 'rgba(244, 63, 94, 0.12)',
+        border: 'rgba(244, 63, 94, 0.25)',
+        glow: 'rgba(244, 63, 94, 0.3)'
+      },
+      cyan: {
+        key: 'cyan',
+        name: 'Cyber Teal',
+        shortName: 'Teal',
+        primary: '#06b6d4',
+        hover: '#0891b2',
+        secondary: '#3b82f6',
+        light: 'rgba(6, 182, 212, 0.12)',
+        border: 'rgba(6, 182, 212, 0.25)',
+        glow: 'rgba(6, 182, 212, 0.3)'
+      },
+      indigo: {
+        key: 'indigo',
+        name: 'Deep Indigo',
+        shortName: 'Indigo',
+        primary: '#6366f1',
+        hover: '#4f46e5',
+        secondary: '#8b5cf6',
+        light: 'rgba(99, 102, 241, 0.12)',
+        border: 'rgba(99, 102, 241, 0.25)',
+        glow: 'rgba(99, 102, 241, 0.3)'
+      },
+      slate: {
+        key: 'slate',
+        name: 'Obsidian Slate',
+        shortName: 'Slate',
+        primary: '#475569',
+        hover: '#334155',
+        secondary: '#64748b',
+        light: 'rgba(71, 85, 105, 0.14)',
+        border: 'rgba(71, 85, 105, 0.3)',
+        glow: 'rgba(71, 85, 105, 0.3)'
+      }
+    };
+
+    function hexToRgba(hex, alpha) {
+      let cleanHex = hex.replace('#', '');
+      if (cleanHex.length === 3) cleanHex = cleanHex.split('').map(c => c + c).join('');
+      const r = parseInt(cleanHex.substring(0, 2), 16) || 0;
+      const g = parseInt(cleanHex.substring(2, 4), 16) || 0;
+      const b = parseInt(cleanHex.substring(4, 6), 16) || 0;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function adjustBrightness(hex, percent) {
+      let cleanHex = hex.replace('#', '');
+      if (cleanHex.length === 3) cleanHex = cleanHex.split('').map(c => c + c).join('');
+      let num = parseInt(cleanHex, 16);
+      let amt = Math.round(2.55 * percent);
+      let R = (num >> 16) + amt;
+      let G = (num >> 8 & 0x00FF) + amt;
+      let B = (num & 0x0000FF) + amt;
+      return '#' + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 + (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255)).toString(16).slice(1);
+    }
+
+    function createPaletteFromHex(hex, name = 'Custom') {
+      if (!hex.startsWith('#')) hex = '#' + hex;
+      return {
+        key: 'custom',
+        name: name,
+        shortName: name,
+        primary: hex,
+        hover: adjustBrightness(hex, -18),
+        secondary: adjustBrightness(hex, 25),
+        light: hexToRgba(hex, 0.12),
+        border: hexToRgba(hex, 0.25),
+        glow: hexToRgba(hex, 0.3)
+      };
+    }
+
+    let currentPaletteKey = localStorage.getItem('aegis_palette_key') || 'emerald';
+    let customHexValue = localStorage.getItem('aegis_custom_hex') || '#10b981';
+    let currentPalette = THEME_PALETTES[currentPaletteKey] || createPaletteFromHex(customHexValue);
+
+    function applyPalette(paletteKey, customHex = null) {
+      if (paletteKey === 'custom') {
+        const hex = customHex || customHexValue || '#10b981';
+        currentPalette = createPaletteFromHex(hex, 'Custom');
+        currentPaletteKey = 'custom';
+        customHexValue = hex;
+        localStorage.setItem('aegis_custom_hex', hex);
+      } else if (THEME_PALETTES[paletteKey]) {
+        currentPalette = THEME_PALETTES[paletteKey];
+        currentPaletteKey = paletteKey;
+      }
+      localStorage.setItem('aegis_palette_key', currentPaletteKey);
+
+      // Inject dynamic CSS rules into <style id="dynamic-palette-style">
+      let styleEl = document.getElementById('dynamic-palette-style');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'dynamic-palette-style';
+        document.head.appendChild(styleEl);
+      }
+
+      styleEl.innerHTML = `
+        :root {
+          --theme-primary: ${currentPalette.primary};
+          --theme-primary-hover: ${currentPalette.hover};
+          --theme-primary-light: ${currentPalette.light};
+          --theme-primary-border: ${currentPalette.border};
+          --theme-primary-glow: ${currentPalette.glow};
+          --theme-secondary: ${currentPalette.secondary};
+        }
+
+        /* Backgrounds */
+        .bg-emerald-500, .bg-emerald-600 {
+          background-color: var(--theme-primary) !important;
+        }
+        .hover\\:bg-emerald-600:hover, .hover\\:bg-emerald-500:hover {
+          background-color: var(--theme-primary-hover) !important;
+        }
+        .bg-emerald-500\\/10, .bg-emerald-500\\/20 {
+          background-color: var(--theme-primary-light) !important;
+        }
+
+        /* Text Colors */
+        .text-emerald-500, .text-emerald-600, html.dark .dark\\:text-emerald-400 {
+          color: var(--theme-primary) !important;
+        }
+        .hover\\:text-emerald-500:hover, html.dark .dark\\:hover\\:text-emerald-400:hover {
+          color: var(--theme-primary-hover) !important;
+        }
+
+        /* Borders */
+        .border-emerald-500 {
+          border-color: var(--theme-primary) !important;
+        }
+        .border-emerald-500\\/20, .border-emerald-500\\/30 {
+          border-color: var(--theme-primary-border) !important;
+        }
+        .focus\\:border-emerald-500:focus {
+          border-color: var(--theme-primary) !important;
+        }
+
+        /* Shadows & Glow */
+        .shadow-emerald-500\\/20 {
+          box-shadow: 0 10px 25px -5px var(--theme-primary-glow) !important;
+        }
+
+        /* Gradients */
+        .from-emerald-600 {
+          --tw-gradient-from: var(--theme-primary) var(--tw-gradient-from-position) !important;
+          --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position) !important;
+          --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+        }
+        .to-teal-400 {
+          --tw-gradient-to: var(--theme-secondary) var(--tw-gradient-to-position) !important;
+        }
+      `;
+
+      // Update swatch indicator in top navigation bar
+      const swatchEl = document.getElementById('current-palette-swatch');
+      if (swatchEl) swatchEl.style.backgroundColor = currentPalette.primary;
+
+      const badgeEl = document.getElementById('palette-name-badge');
+      if (badgeEl) {
+        badgeEl.textContent = currentPalette.shortName || currentPalette.name;
+        badgeEl.style.backgroundColor = currentPalette.light;
+        badgeEl.style.color = currentPalette.primary;
+      }
+
+      const customHexInput = document.getElementById('custom-hex-text');
+      if (customHexInput) {
+        customHexInput.value = currentPalette.primary.replace('#', '');
+      }
+
+      const customColorInput = document.getElementById('custom-color-input');
+      if (customColorInput) {
+        customColorInput.value = currentPalette.primary;
+      }
+
+      renderPaletteSwatches();
+
+      // Refresh charts and active views with updated palette
+      if (typeof renderDashboard === 'function') {
+        renderDashboard();
+      }
+    }
+
+    function renderPaletteSwatches() {
+      const grid = document.getElementById('palette-grid');
+      if (!grid) return;
+
+      grid.innerHTML = Object.values(THEME_PALETTES).map(p => {
+        const isActive = (currentPaletteKey === p.key);
+        return `
+          <button 
+            type="button"
+            onclick="applyPalette('${p.key}')" 
+            class="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isActive ? 'bg-slate-100 dark:bg-slate-800/80 ring-2 ring-offset-2 ring-slate-400 dark:ring-offset-slate-900' : ''}"
+            title="${p.name}"
+          >
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center shadow-md relative transition-transform hover:scale-110" style="background-color: ${p.primary};">
+              ${isActive ? '<i data-lucide="check" class="w-4 h-4 text-white drop-shadow"></i>' : ''}
+            </div>
+            <span class="text-[10px] font-semibold text-slate-700 dark:text-slate-300 truncate max-w-full">${p.shortName}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function togglePalettePopover(event) {
+      if (event) event.stopPropagation();
+      const popover = document.getElementById('palette-popover');
+      if (!popover) return;
+      const isHidden = popover.classList.contains('hidden');
+      if (isHidden) {
+        renderPaletteSwatches();
+        popover.classList.remove('hidden');
+      } else {
+        popover.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function handleCustomColorPicker(hex) {
+      applyPalette('custom', hex);
+    }
+
+    function handleHexInput(val) {
+      val = val.trim().replace('#', '');
+      if (val.length === 3 || val.length === 6) {
+        if (/^[0-9A-Fa-f]+$/.test(val)) {
+          applyPalette('custom', '#' + val);
+        }
+      }
+    }
+
+    // Close palette popover on outside click
+    document.addEventListener('click', (e) => {
+      const popover = document.getElementById('palette-popover');
+      const btn = document.getElementById('palette-toggle-btn');
+      if (popover && !popover.classList.contains('hidden')) {
+        if (!popover.contains(e.target) && !btn.contains(e.target)) {
+          popover.classList.add('hidden');
+        }
+      }
+    });
+
+    // Default 6-month sample dataset
+    const DEFAULT_TRANSACTIONS = [
+      { id: 1, date: "2026-04-01", description: "Acme Corp Payroll Direct Deposit", merchant: "Acme Corp", amount: 3200.00, category: "Income" },
+      { id: 2, date: "2026-04-01", description: "Oakwood Property Management Rent", merchant: "Oakwood Property", amount: -1500.00, category: "Housing" },
+      { id: 3, date: "2026-04-02", description: "Trader Joe's Groceries", merchant: "Trader Joe's", amount: -84.50, category: "Groceries" },
+      { id: 4, date: "2026-04-03", description: "Starbucks Coffee", merchant: "Starbucks", amount: -6.75, category: "Food & Dining" },
+      { id: 5, date: "2026-04-04", description: "Netflix Subscription", merchant: "Netflix", amount: -15.99, category: "Entertainment" },
+      { id: 6, date: "2026-04-05", description: "Spotify Premium", merchant: "Spotify", amount: -10.99, category: "Entertainment" },
+      { id: 7, date: "2026-04-08", description: "Metropolitan Electric Utility", merchant: "Electric Utility", amount: -112.40, category: "Utilities" },
+      { id: 8, date: "2026-04-10", description: "Whole Foods Market", merchant: "Whole Foods", amount: -95.30, category: "Groceries" },
+      { id: 9, date: "2026-04-15", description: "Acme Corp Payroll Direct Deposit", merchant: "Acme Corp", amount: 3200.00, category: "Income" },
+      { id: 10, date: "2026-04-15", description: "Planet Fitness Gym Membership", merchant: "Planet Fitness", amount: -45.00, category: "Health & Fitness" },
+      { id: 11, date: "2026-04-25", description: "Comcast Xfinity Internet", merchant: "Comcast", amount: -79.99, category: "Utilities" },
+      { id: 12, date: "2026-05-01", description: "Acme Corp Payroll Direct Deposit", merchant: "Acme Corp", amount: 3200.00, category: "Income" },
+      { id: 13, date: "2026-05-01", description: "Oakwood Property Management Rent", merchant: "Oakwood Property", amount: -1500.00, category: "Housing" },
+      { id: 14, date: "2026-05-04", description: "Netflix Subscription", merchant: "Netflix", amount: -15.99, category: "Entertainment" },
+      { id: 15, date: "2026-05-27", description: "Apex Plumbing Emergency Leak Repair", merchant: "Apex Plumbing", amount: -1250.00, category: "Housing" },
+      { id: 16, date: "2026-06-01", description: "Acme Corp Payroll Direct Deposit", merchant: "Acme Corp", amount: 3200.00, category: "Income" },
+      { id: 17, date: "2026-06-01", description: "Oakwood Property Management Rent", merchant: "Oakwood Property", amount: -1500.00, category: "Housing" },
+      { id: 18, date: "2026-06-04", description: "Netflix Subscription", merchant: "Netflix", amount: -19.99, category: "Entertainment" },
+      { id: 19, date: "2026-07-01", description: "Acme Corp Payroll Direct Deposit", merchant: "Acme Corp", amount: 3200.00, category: "Income" },
+      { id: 20, date: "2026-07-04", description: "Netflix Subscription", merchant: "Netflix", amount: -19.99, category: "Entertainment" },
+      { id: 21, date: "2026-07-23", description: "Best Buy Electronics Tech Purchase", merchant: "Best Buy", amount: -899.00, category: "Shopping" },
+      { id: 22, date: "2026-08-01", description: "Acme Corp Payroll Direct Deposit", merchant: "Acme Corp", amount: 3200.00, category: "Income" },
+      { id: 23, date: "2026-08-04", description: "Netflix Subscription", merchant: "Netflix", amount: -19.99, category: "Entertainment" },
+      { id: 24, date: "2026-09-01", description: "Acme Corp Payroll Direct Deposit", merchant: "Acme Corp", amount: 3200.00, category: "Income" },
+      { id: 25, date: "2026-09-04", description: "Netflix Subscription", merchant: "Netflix", amount: -19.99, category: "Entertainment" }
+    ];
+
+    let transactions = JSON.parse(localStorage.getItem('aegis_txs')) || DEFAULT_TRANSACTIONS;
+    let auditLogs = JSON.parse(localStorage.getItem('aegis_audit')) || [
+      { id: 1, timestamp: new Date(Date.now() - 86400000).toLocaleString(), action: "APPROVED", rec_title: "Emergency Fund Allocation Plan", notes: "Confirmed $250 monthly transfer to high-yield savings." }
+    ];
+    let recommendations = [
+      {
+        id: 1,
+        title: "Netflix price increased by 25%",
+        description: "Your monthly Netflix subscription rose from $15.99 to $19.99 in June, adding $48.00 in extra annual expenses.",
+        category: "recurring_spike",
+        severity: "medium",
+        savings: 4.00,
+        explanation: "[AI Advisor] Netflix increased its tier rate by 25%. If you don't require 4K Ultra-HD streaming on 4 screens simultaneously, downgrading to the Standard plan saves $96.00/year.",
+        status: "PENDING"
+      },
+      {
+        id: 2,
+        title: "Review High Outlier: Apex Plumbing ($1,250.00)",
+        description: "Emergency Leak Repair was flagged by statistical IQR outlier detection (limit: $250).",
+        category: "anomaly_review",
+        severity: "high",
+        savings: 0.00,
+        explanation: "[AI Advisor] This single charge was 5.1x higher than standard home maintenance. Verify invoice legitimacy and confirm if your homeowner insurance reimburses sudden plumbing leaks.",
+        status: "PENDING"
+      }
+    ];
+
+    const DEFAULT_GOALS = [
+      { id: 1, name: "6-Month Emergency Buffer ($10k)", target: 10000, current: 4850, date: "2026-12-31", category: "Emergency Fund" },
+      { id: 2, name: "Autumn Travel Fund", target: 2500, current: 1400, date: "2026-11-15", category: "Travel & Vacation" }
+    ];
+    let goals = JSON.parse(localStorage.getItem('aegis_goals')) || DEFAULT_GOALS;
+
+    // MULTIPLE DEMO SCENARIO PRESETS
+    const SCENARIOS = {
+      default: {
+        txs: DEFAULT_TRANSACTIONS,
+        recs: [
+          {
+            id: 1,
+            title: "Netflix price increased by 25%",
+            description: "Your monthly subscription rose from $15.99 to $19.99 in June, adding $48.00 in extra annual expenses.",
+            category: "recurring_spike",
+            severity: "medium",
+            savings: 4.00,
+            explanation: "[AI Advisor] Netflix increased its tier rate by 25%. Downgrading to the Standard plan saves $96.00/year if 4-screen 4K streaming is not required.",
+            status: "PENDING"
+          },
+          {
+            id: 2,
+            title: "Review High Outlier: Apex Plumbing ($1,250.00)",
+            description: "Emergency Leak Repair was flagged by statistical IQR outlier detection (limit: $250).",
+            category: "anomaly_review",
+            severity: "high",
+            savings: 0.00,
+            explanation: "[AI Advisor] This single charge was 5.1x higher than standard home maintenance. Verify invoice legitimacy and confirm insurance coverage.",
+            status: "PENDING"
+          }
+        ]
+      },
+      healthy: {
+        txs: [
+          { id: 101, date: "2026-04-01", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 102, date: "2026-04-01", description: "Highland Apartments Rent", merchant: "Highland Apts", amount: -1400.00, category: "Housing" },
+          { id: 103, date: "2026-04-03", description: "Trader Joe's Groceries", merchant: "Trader Joe's", amount: -88.40, category: "Groceries" },
+          { id: 104, date: "2026-04-05", description: "City Electric Power", merchant: "Electric Utility", amount: -85.20, category: "Utilities" },
+          { id: 105, date: "2026-04-10", description: "Whole Foods Market", merchant: "Whole Foods", amount: -92.30, category: "Groceries" },
+          { id: 106, date: "2026-04-15", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 107, date: "2026-04-15", description: "Vanguard Total Stock Market Index", merchant: "Vanguard", amount: -2000.00, category: "Investments & Savings" },
+          { id: 108, date: "2026-05-01", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 109, date: "2026-05-01", description: "Highland Apartments Rent", merchant: "Highland Apts", amount: -1400.00, category: "Housing" },
+          { id: 110, date: "2026-05-03", description: "Trader Joe's Groceries", merchant: "Trader Joe's", amount: -91.10, category: "Groceries" },
+          { id: 111, date: "2026-05-15", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 112, date: "2026-05-15", description: "Vanguard Total Stock Market Index", merchant: "Vanguard", amount: -2000.00, category: "Investments & Savings" },
+          { id: 113, date: "2026-06-01", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 114, date: "2026-06-01", description: "Highland Apartments Rent", merchant: "Highland Apts", amount: -1400.00, category: "Housing" },
+          { id: 115, date: "2026-06-15", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 116, date: "2026-06-15", description: "Vanguard Total Stock Market Index", merchant: "Vanguard", amount: -2000.00, category: "Investments & Savings" },
+          { id: 117, date: "2026-07-01", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 118, date: "2026-07-01", description: "Highland Apartments Rent", merchant: "Highland Apts", amount: -1400.00, category: "Housing" },
+          { id: 119, date: "2026-07-15", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 120, date: "2026-07-15", description: "Vanguard Total Stock Market Index", merchant: "Vanguard", amount: -2000.00, category: "Investments & Savings" },
+          { id: 121, date: "2026-08-01", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 122, date: "2026-08-15", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 123, date: "2026-08-15", description: "Vanguard Total Stock Market Index", merchant: "Vanguard", amount: -2000.00, category: "Investments & Savings" },
+          { id: 124, date: "2026-09-01", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 125, date: "2026-09-15", description: "TechCorp Senior Engineer Salary", merchant: "TechCorp", amount: 4800.00, category: "Income" },
+          { id: 126, date: "2026-09-15", description: "Vanguard Total Stock Market Index", merchant: "Vanguard", amount: -2000.00, category: "Investments & Savings" }
+        ],
+        recs: [
+          {
+            id: 11,
+            title: "Accelerate Home Down Payment Goal",
+            description: "With a 58% savings surplus, you can increase monthly contributions to reach your home goal 4 months ahead of schedule.",
+            category: "goal_optimization",
+            severity: "low",
+            savings: 500.00,
+            explanation: "[AI Advisor] Your liquidity buffer exceeds 8 months of expenses. Allocating $500/mo of excess cash flow toward your target property down payment shortens financing by over a year.",
+            status: "PENDING"
+          }
+        ]
+      },
+      subscriptions: {
+        txs: [
+          { id: 201, date: "2026-04-01", description: "Company Payroll Direct Deposit", merchant: "Payroll", amount: 3100.00, category: "Income" },
+          { id: 202, date: "2026-04-01", description: "Apartment Lease Payment", merchant: "Lease", amount: -1350.00, category: "Housing" },
+          { id: 203, date: "2026-04-03", description: "Spotify Family Music", merchant: "Spotify", amount: -16.99, category: "Entertainment" },
+          { id: 204, date: "2026-04-04", description: "Netflix Streaming Premium", merchant: "Netflix", amount: -15.99, category: "Entertainment" },
+          { id: 205, date: "2026-04-05", description: "Adobe Creative Cloud", merchant: "Adobe", amount: -54.99, category: "Shopping" },
+          { id: 206, date: "2026-04-06", description: "NYTimes Promo Subscription", merchant: "NYTimes", amount: -4.00, category: "Entertainment" },
+          { id: 207, date: "2026-04-08", description: "HelloFresh Weekly Meal Kit", merchant: "HelloFresh", amount: -74.50, category: "Food & Dining" },
+          { id: 208, date: "2026-04-10", description: "Planet Fitness Gym Membership", merchant: "Planet Fitness", amount: -45.00, category: "Health & Fitness" },
+          { id: 209, date: "2026-04-15", description: "Company Payroll Direct Deposit", merchant: "Payroll", amount: 3100.00, category: "Income" },
+          { id: 210, date: "2026-04-15", description: "HelloFresh Weekly Meal Kit", merchant: "HelloFresh", amount: -74.50, category: "Food & Dining" },
+          { id: 211, date: "2026-05-01", description: "Company Payroll Direct Deposit", merchant: "Payroll", amount: 3100.00, category: "Income" },
+          { id: 212, date: "2026-05-04", description: "Netflix Streaming Premium", merchant: "Netflix", amount: -15.99, category: "Entertainment" },
+          { id: 213, date: "2026-05-10", description: "Planet Fitness Gym Membership", merchant: "Planet Fitness", amount: -45.00, category: "Health & Fitness" },
+          { id: 214, date: "2026-05-15", description: "Company Payroll Direct Deposit", merchant: "Payroll", amount: 3100.00, category: "Income" },
+          { id: 215, date: "2026-06-01", description: "Company Payroll Direct Deposit", merchant: "Payroll", amount: 3100.00, category: "Income" },
+          { id: 216, date: "2026-06-04", description: "Netflix Streaming Premium", merchant: "Netflix", amount: -19.99, category: "Entertainment" },
+          { id: 217, date: "2026-06-06", description: "NYTimes Standard Rate Renewal", merchant: "NYTimes", amount: -25.00, category: "Entertainment" },
+          { id: 218, date: "2026-06-10", description: "Planet Fitness Gym Membership", merchant: "Planet Fitness", amount: -59.00, category: "Health & Fitness" },
+          { id: 219, date: "2026-06-15", description: "Company Payroll Direct Deposit", merchant: "Payroll", amount: 3100.00, category: "Income" },
+          { id: 220, date: "2026-07-04", description: "Netflix Streaming Premium", merchant: "Netflix", amount: -19.99, category: "Entertainment" },
+          { id: 221, date: "2026-07-06", description: "NYTimes Standard Rate Renewal", merchant: "NYTimes", amount: -25.00, category: "Entertainment" },
+          { id: 222, date: "2026-07-10", description: "Planet Fitness Gym Membership", merchant: "Planet Fitness", amount: -59.00, category: "Health & Fitness" },
+          { id: 223, date: "2026-08-04", description: "Netflix Streaming Premium", merchant: "Netflix", amount: -19.99, category: "Entertainment" },
+          { id: 224, date: "2026-08-06", description: "NYTimes Standard Rate Renewal", merchant: "NYTimes", amount: -25.00, category: "Entertainment" },
+          { id: 225, date: "2026-08-10", description: "Planet Fitness Gym Membership", merchant: "Planet Fitness", amount: -59.00, category: "Health & Fitness" },
+          { id: 226, date: "2026-09-04", description: "Netflix Streaming Premium", merchant: "Netflix", amount: -19.99, category: "Entertainment" },
+          { id: 227, date: "2026-09-06", description: "NYTimes Standard Rate Renewal", merchant: "NYTimes", amount: -25.00, category: "Entertainment" },
+          { id: 228, date: "2026-09-10", description: "Planet Fitness Gym Membership", merchant: "Planet Fitness", amount: -59.00, category: "Health & Fitness" }
+        ],
+        recs: [
+          {
+            id: 21,
+            title: "Netflix price jumped +25%",
+            description: "Increased from $15.99 to $19.99/mo (+48.00/yr).",
+            category: "recurring_spike",
+            severity: "medium",
+            savings: 4.00,
+            explanation: "[AI Advisor] Detected price increase of 25%. Evaluate standard tier with ads to save $96/yr.",
+            status: "PENDING"
+          },
+          {
+            id: 22,
+            title: "Planet Fitness gym rate increased +31%",
+            description: "Rose from $45.00 to $59.00/mo.",
+            category: "recurring_spike",
+            severity: "medium",
+            savings: 14.00,
+            explanation: "[AI Advisor] Monthly fitness dues rose by $14/month ($168 annually). Check if grandfathered rates apply.",
+            status: "PENDING"
+          },
+          {
+            id: 23,
+            title: "NYTimes promotional discount ended (+525%)",
+            description: "Rate jumped from $4.00 introductory promo to $25.00 standard rate.",
+            category: "recurring_spike",
+            severity: "high",
+            savings: 21.00,
+            explanation: "[AI Advisor] Introductory promo rate expired. Calling to renegotiate typically renews the $4/mo rate.",
+            status: "PENDING"
+          }
+        ]
+      },
+      anomalies: {
+        txs: [
+          { id: 301, date: "2026-04-01", description: "Direct Deposit Payroll", merchant: "Payroll", amount: 3300.00, category: "Income" },
+          { id: 302, date: "2026-04-01", description: "Residential Rent", merchant: "Rent", amount: -1450.00, category: "Housing" },
+          { id: 303, date: "2026-04-03", description: "Trader Joe's Groceries", merchant: "Trader Joe's", amount: -68.20, category: "Groceries" },
+          { id: 304, date: "2026-04-05", description: "Shell Gas Station", merchant: "Shell", amount: -42.10, category: "Transportation" },
+          { id: 305, date: "2026-04-15", description: "Direct Deposit Payroll", merchant: "Payroll", amount: 3300.00, category: "Income" },
+          { id: 306, date: "2026-05-01", description: "Direct Deposit Payroll", merchant: "Payroll", amount: 3300.00, category: "Income" },
+          { id: 307, date: "2026-05-01", description: "Residential Rent", merchant: "Rent", amount: -1450.00, category: "Housing" },
+          { id: 308, date: "2026-05-18", description: "Apex Emergency Dental Surgery Root Canal", merchant: "Apex Dental", amount: -2450.00, category: "Health & Fitness" },
+          { id: 309, date: "2026-06-01", description: "Direct Deposit Payroll", merchant: "Payroll", amount: 3300.00, category: "Income" },
+          { id: 310, date: "2026-06-01", description: "Residential Rent", merchant: "Rent", amount: -1450.00, category: "Housing" },
+          { id: 311, date: "2026-06-12", description: "Precision Auto Transmission Rebuild", merchant: "Precision Auto", amount: -1850.00, category: "Transportation" },
+          { id: 312, date: "2026-07-01", description: "Direct Deposit Payroll", merchant: "Payroll", amount: 3300.00, category: "Income" },
+          { id: 313, date: "2026-07-01", description: "Residential Rent", merchant: "Rent", amount: -1450.00, category: "Housing" },
+          { id: 314, date: "2026-07-22", description: "Nordstrom Luxury Designer Splurge", merchant: "Nordstrom", amount: -1120.00, category: "Shopping" },
+          { id: 315, date: "2026-08-01", description: "Direct Deposit Payroll", merchant: "Payroll", amount: 3300.00, category: "Income" },
+          { id: 316, date: "2026-08-18", description: "Best Buy 4K OLED Television", merchant: "Best Buy", amount: -1499.00, category: "Shopping" },
+          { id: 317, date: "2026-09-01", description: "Direct Deposit Payroll", merchant: "Payroll", amount: 3300.00, category: "Income" }
+        ],
+        recs: [
+          {
+            id: 31,
+            title: "Statistical Spike Alert: Apex Dental Surgery ($2,450.00)",
+            description: "Health & Fitness outlier charge detected with Z-score of 4.8σ.",
+            category: "anomaly_review",
+            severity: "high",
+            savings: 0.00,
+            explanation: "[AI Advisor] Extreme outlier detected. Verify health insurance claims to ensure maximum permissible out-of-pocket reimbursement.",
+            status: "PENDING"
+          },
+          {
+            id: 32,
+            title: "Automotive Repair Outlier: Precision Auto ($1,850.00)",
+            description: "Transmission rebuild is 6.2x higher than typical transportation expense.",
+            category: "anomaly_review",
+            severity: "high",
+            savings: 0.00,
+            explanation: "[AI Advisor] Major one-off mechanical repair. Separate from discretionary budget so moving average forecast is not skewed.",
+            status: "PENDING"
+          }
+        ]
+      },
+      crunch: {
+        txs: [
+          { id: 401, date: "2026-04-01", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 402, date: "2026-04-01", description: "Metro City Apartment Rent", merchant: "Apartment", amount: -1600.00, category: "Housing" },
+          { id: 403, date: "2026-04-02", description: "DoorDash Food Delivery", merchant: "DoorDash", amount: -44.50, category: "Food & Dining" },
+          { id: 404, date: "2026-04-04", description: "Uber Eats Takeout Dinner", merchant: "Uber Eats", amount: -38.90, category: "Food & Dining" },
+          { id: 405, date: "2026-04-08", description: "Downtown Bar Drinks", merchant: "Bar", amount: -86.00, category: "Food & Dining" },
+          { id: 406, date: "2026-04-10", description: "Overdraft & Late Fee", merchant: "Bank", amount: -35.00, category: "Utilities" },
+          { id: 407, date: "2026-04-15", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 408, date: "2026-04-16", description: "City Electric & Gas", merchant: "Electric", amount: -142.50, category: "Utilities" },
+          { id: 409, date: "2026-05-01", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 410, date: "2026-05-01", description: "Metro City Apartment Rent", merchant: "Apartment", amount: -1600.00, category: "Housing" },
+          { id: 411, date: "2026-05-03", description: "DoorDash Food Delivery", merchant: "DoorDash", amount: -48.20, category: "Food & Dining" },
+          { id: 412, date: "2026-05-15", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 413, date: "2026-06-01", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 414, date: "2026-06-01", description: "Metro City Apartment Rent", merchant: "Apartment", amount: -1600.00, category: "Housing" },
+          { id: 415, date: "2026-06-03", description: "DoorDash Food Delivery", merchant: "DoorDash", amount: -51.20, category: "Food & Dining" },
+          { id: 416, date: "2026-06-15", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 417, date: "2026-07-01", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 418, date: "2026-07-01", description: "Metro City Apartment Rent", merchant: "Apartment", amount: -1600.00, category: "Housing" },
+          { id: 419, date: "2026-07-15", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 420, date: "2026-08-01", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 421, date: "2026-08-01", description: "Metro City Apartment Rent", merchant: "Apartment", amount: -1600.00, category: "Housing" },
+          { id: 422, date: "2026-08-15", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 423, date: "2026-09-01", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" },
+          { id: 424, date: "2026-09-01", description: "Metro City Apartment Rent", merchant: "Apartment", amount: -1600.00, category: "Housing" },
+          { id: 425, date: "2026-09-15", description: "Service Work Paycheck", merchant: "Paycheck", amount: 1750.00, category: "Income" }
+        ],
+        recs: [
+          {
+            id: 41,
+            title: "Critical Liquidity Alert: Runway < 0.5 Months",
+            description: "Estimated cash buffer covers only 12 days of expenses ($340.00 liquid reserve).",
+            category: "liquidity_buffer",
+            severity: "critical",
+            savings: 280.00,
+            explanation: "[AI Advisor] High financial risk. Rent alone consumes 46% of income. Restricting takeout delivery apps for 30 days generates a crucial $280 buffer.",
+            status: "PENDING"
+          },
+          {
+            id: 42,
+            title: "Trim Food Delivery Services (-$320/mo)",
+            description: "DoorDash and UberEats charges represent 23% of total monthly outflow.",
+            category: "high_spend",
+            severity: "high",
+            savings: 320.00,
+            explanation: "[AI Advisor] Meal delivery charges are accelerating deficit burn. Cooking at home halts account drain.",
+            status: "PENDING"
+          }
+        ]
+      }
+    };
+
+    function loadScenario(scenarioKey) {
+      const scenario = SCENARIOS[scenarioKey] || SCENARIOS.default;
+      transactions = [...scenario.txs];
+      recommendations = [...scenario.recs];
+      saveState();
+
+      // Update selector UI if called programmatically
+      const sel = document.getElementById('scenario-select');
+      if (sel && sel.value !== scenarioKey) {
+        sel.value = scenarioKey;
+      }
+
+      renderDashboard();
+      if (!document.getElementById('page-transactions').classList.contains('hidden')) renderTransactions();
+      if (!document.getElementById('page-analytics').classList.contains('hidden')) renderAnalytics();
+      if (!document.getElementById('page-recommendations').classList.contains('hidden')) renderRecommendations();
+      lucide.createIcons();
+    }
+
+    function downloadCSV(scenarioKey) {
+      const scenario = SCENARIOS[scenarioKey] || SCENARIOS.default;
+      let csv = "Date,Description,Amount,Category\n";
+      scenario.txs.forEach(t => {
+        csv += `${t.date},"${t.description}",${t.amount},${t.category}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `scenario_${scenarioKey}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    let currentAnomalyFilter = false;
+    let selectedRecId = null;
+    let selectedAction = null;
+    let forecastChartInstance = null;
+    let momChartInstance = null;
+    let categoryDoughnutInstance = null;
+
+    // Run statistical Anomaly Detection (IQR + Z-Score)
+    function detectAnomalies(txList) {
+      const expenses = txList.filter(t => t.amount < 0).map(t => Math.abs(t.amount));
+      if (expenses.length < 4) return;
+
+      expenses.sort((a, b) => a - b);
+      const q1 = expenses[Math.floor(expenses.length * 0.25)];
+      const q3 = expenses[Math.floor(expenses.length * 0.75)];
+      const iqr = q3 - q1;
+      const upperThreshold = q3 + (1.5 * iqr);
+
+      const mean = expenses.reduce((a, b) => a + b, 0) / expenses.length;
+      const variance = expenses.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / expenses.length;
+      const std = Math.sqrt(variance);
+
+      txList.forEach(t => {
+        if (t.amount >= 0) {
+          t.is_anomaly = false;
+          return;
+        }
+        const exp = Math.abs(t.amount);
+        const z = std > 0 ? (exp - mean) / std : 0;
+        if ((exp > upperThreshold && exp > 50) || (z > 2.5 && exp > 50)) {
+          t.is_anomaly = true;
+          t.anomaly_reason = `Exceeds IQR upper limit ($${upperThreshold.toFixed(2)}) | Z-Score: ${z.toFixed(1)}σ`;
+        } else {
+          t.is_anomaly = false;
+        }
+      });
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('page-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-500/10', 'text-emerald-600', 'dark:text-emerald-400', 'border', 'border-emerald-500/20', 'font-semibold');
+        btn.classList.add('text-slate-600', 'dark:text-slate-400', 'font-medium');
+      });
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-emerald-500/10', 'text-emerald-600', 'dark:text-emerald-400', 'border', 'border-emerald-500/20', 'font-semibold');
+        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
+      }
+      lucide.createIcons();
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'transactions') renderTransactions();
+      if (tabId === 'analytics') renderAnalytics();
+      if (tabId === 'goals') renderGoals();
+      if (tabId === 'recommendations') renderRecommendations();
+    }
+
+    // Refresh state and render Dashboard
+    function renderDashboard() {
+      detectAnomalies(transactions);
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      transactions.forEach(t => {
+        if (t.amount > 0) totalIncome += t.amount;
+        else totalExpense += Math.abs(t.amount);
+      });
+      const netFlow = totalIncome - totalExpense;
+      const savingsRate = totalIncome > 0 ? ((netFlow / totalIncome) * 100).toFixed(1) : 0;
+
+      document.getElementById('stat-income').textContent = `$${totalIncome.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+      document.getElementById('stat-expenses').textContent = `$${totalExpense.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+      document.getElementById('stat-net').textContent = `$${netFlow.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+      document.getElementById('stat-rate').textContent = `${savingsRate}%`;
+
+      // Risk Profile Calculation
+      const monthlyBurn = totalExpense / 5;
+      const runwayMonths = (netFlow > 0 ? (netFlow / monthlyBurn) : 0.5).toFixed(1);
+      let score = 82;
+      let riskLevel = "Low Risk";
+      let meterColor = currentPalette ? currentPalette.primary : "#10b981";
+
+      if (runwayMonths < 1.0) { score = 38; riskLevel = "High Risk"; meterColor = "#f43f5e"; }
+      else if (runwayMonths < 2.5) { score = 58; riskLevel = "Moderate Risk"; meterColor = "#f59e0b"; }
+
+      document.getElementById('risk-score-num').textContent = score;
+      document.getElementById('risk-badge').textContent = riskLevel;
+      document.getElementById('risk-runway-val').textContent = `${runwayMonths} months`;
+      document.getElementById('risk-margin-val').textContent = `+${savingsRate}%`;
+
+      const circle = document.getElementById('risk-svg-meter');
+      circle.setAttribute('stroke', meterColor);
+      circle.style.strokeDashoffset = 351.8 - (score / 100) * 351.8;
+
+      // Anomalies list
+      const anomListEl = document.getElementById('anomalies-list');
+      const anoms = transactions.filter(t => t.is_anomaly);
+      if (anoms.length === 0) {
+        anomListEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No anomalies detected.</p>';
+      } else {
+        anomListEl.innerHTML = anoms.slice(0, 3).map(a => `
+          <div class="p-3 sub-card rounded-xl text-xs">
+            <div class="flex justify-between font-semibold text-slate-800 dark:text-slate-200">
+              <span class="truncate max-w-[150px]">${a.merchant || a.description}</span>
+              <span class="text-rose-500 font-mono">$${Math.abs(a.amount).toFixed(2)}</span>
+            </div>
+            <p class="text-[11px] text-amber-600 dark:text-amber-400/90 mt-1">${a.anomaly_reason}</p>
+          </div>
+        `).join('');
+      }
+
+      // Charts
+      renderForecastChart(netFlow);
+      renderMoMChart();
+      lucide.createIcons();
+    }
+
+    function renderForecastChart(currentBalance) {
+      const ctx = document.getElementById('forecastChart').getContext('2d');
+      if (forecastChartInstance) forecastChartInstance.destroy();
+
+      const isDark = currentTheme === 'dark';
+      const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+      const tickColor = isDark ? '#64748b' : '#94a3b8';
+      const palColor = currentPalette ? currentPalette.primary : '#10b981';
+      const palBg = currentPalette ? (isDark ? currentPalette.glow : currentPalette.light) : (isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.12)');
+
+      const labels = [];
+      const values = [];
+      let running = Math.max(currentBalance, 2500);
+
+      for (let i = 1; i <= 30; i++) {
+        labels.push(`Day ${i}`);
+        let netDay = -38;
+        if (i === 1 || i === 15) netDay += 1600;
+        if (i === 1) netDay -= 1500;
+        running += netDay;
+        values.push(running);
+      }
+
+      document.getElementById('forecast-end-val').textContent = `$${running.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+
+      forecastChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Projected Balance',
+              data: values,
+              borderColor: palColor,
+              backgroundColor: palBg,
+              fill: true,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } },
+            y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function renderMoMChart() {
+      const ctx = document.getElementById('momChart').getContext('2d');
+      if (momChartInstance) momChartInstance.destroy();
+
+      const isDark = currentTheme === 'dark';
+      const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+      const tickColor = isDark ? '#64748b' : '#94a3b8';
+      const palColor = currentPalette ? currentPalette.primary : '#10b981';
+
+      momChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['April', 'May', 'June', 'July', 'August', 'September'],
+          datasets: [
+            { label: 'Income', data: [6400, 6400, 6400, 6400, 6400, 6400], backgroundColor: palColor, borderRadius: 4 },
+            { label: 'Expenses', data: [2150, 3420, 2040, 2980, 2210, 2010], backgroundColor: '#f43f5e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { color: gridColor }, ticks: { color: tickColor } },
+            y: { grid: { color: gridColor }, ticks: { color: tickColor } }
+          }
+        }
+      });
+    }
+
+    // Transactions Table
+    function renderTransactions() {
+      detectAnomalies(transactions);
+      const search = document.getElementById('tx-search-input').value.toLowerCase();
+      const cat = document.getElementById('tx-category-select').value;
+      const tbody = document.getElementById('tx-table-body');
+
+      let filtered = transactions.filter(t => {
+        if (cat !== 'ALL' && t.category !== cat) return false;
+        if (currentAnomalyFilter && !t.is_anomaly) return false;
+        if (search) {
+          const matchDesc = t.description.toLowerCase().includes(search);
+          const matchMerch = t.merchant && t.merchant.toLowerCase().includes(search);
+          const matchAmt = t.amount.toString().includes(search);
+          if (!matchDesc && !matchMerch && !matchAmt) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-slate-400">No matching transactions.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition">
+          <td class="py-3 px-4 font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">${t.date}</td>
+          <td class="py-3 px-4 font-medium text-slate-800 dark:text-white">${t.description}</td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px]">${t.category}</span>
+          </td>
+          <td class="py-3 px-4 text-right font-semibold font-mono ${t.amount > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'}">
+            ${t.amount > 0 ? '+' : ''}$${Math.abs(t.amount).toFixed(2)}
+          </td>
+          <td class="py-3 px-4 text-center">
+            ${t.is_anomaly ? `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] font-semibold" title="${t.anomaly_reason}">
+                <i data-lucide="alert-triangle" class="w-3 h-3"></i> Outlier
+              </span>` : '<span class="text-slate-400 dark:text-slate-500 text-[11px]">Normal</span>'}
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="deleteTx(${t.id})" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function toggleAnomalyFilter() {
+      currentAnomalyFilter = !currentAnomalyFilter;
+      const btn = document.getElementById('tx-anomaly-filter-btn');
+      if (currentAnomalyFilter) {
+        btn.classList.add('bg-amber-500/20', 'text-amber-600', 'dark:text-amber-300', 'border-amber-500/40');
+      } else {
+        btn.classList.remove('bg-amber-500/20', 'text-amber-600', 'dark:text-amber-300', 'border-amber-500/40');
+      }
+      renderTransactions();
+    }
+
+    function deleteTx(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      saveState();
+      renderTransactions();
+    }
+
+    // Analytics Page
+    function renderAnalytics() {
+      const catTotals = {};
+      let totalOutflow = 0;
+      transactions.filter(t => t.amount < 0).forEach(t => {
+        catTotals[t.category] = (catTotals[t.category] || 0) + Math.abs(t.amount);
+        totalOutflow += Math.abs(t.amount);
+      });
+
+      const catLabels = Object.keys(catTotals);
+      const catValues = Object.values(catTotals);
+      const palColor = currentPalette ? currentPalette.primary : '#10b981';
+      const colors = [palColor, '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#64748b'];
+
+      const ctx = document.getElementById('categoryDoughnutChart').getContext('2d');
+      if (categoryDoughnutInstance) categoryDoughnutInstance.destroy();
+
+      categoryDoughnutInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: catLabels,
+          datasets: [{ data: catValues, backgroundColor: colors, borderWidth: 0 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const tbody = document.getElementById('category-table-body');
+      tbody.innerHTML = catLabels.map((cat, i) => {
+        const val = catTotals[cat];
+        const pct = totalOutflow > 0 ? ((val / totalOutflow) * 100).toFixed(1) : 0;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/20">
+            <td class="py-2.5 px-3 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${colors[i % colors.length]}"></span>
+              <span class="font-medium text-slate-800 dark:text-slate-200">${cat}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right font-semibold font-mono text-slate-900 dark:text-white">$${val.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-500 dark:text-slate-400">${pct}%</td>
+            <td class="py-2.5 px-3 text-center text-slate-500 dark:text-slate-400">${transactions.filter(t => t.category === cat).length}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Recurring Patterns table
+      const recTableBody = document.getElementById('recurring-table-body');
+      recTableBody.innerHTML = `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/20">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">Acme Corp Direct Deposit</td>
+          <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">Income</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px]">Biweekly</span></td>
+          <td class="py-2.5 px-3 text-right font-semibold font-mono text-emerald-600 dark:text-emerald-400">+$3,200.00</td>
+          <td class="py-2.5 px-3 text-center text-slate-500 dark:text-slate-400 font-mono">1st & 15th</td>
+        </tr>
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/20">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">Oakwood Property Management</td>
+          <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">Housing</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-[10px]">Monthly</span></td>
+          <td class="py-2.5 px-3 text-right font-semibold font-mono text-slate-900 dark:text-white">-$1,500.00</td>
+          <td class="py-2.5 px-3 text-center text-slate-500 dark:text-slate-400 font-mono">1st of Month</td>
+        </tr>
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/20">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">Netflix Subscription</td>
+          <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">Entertainment</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-[10px]">Monthly</span></td>
+          <td class="py-2.5 px-3 text-right font-semibold font-mono text-slate-900 dark:text-white">-$19.99</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] font-bold">+25% Hike Flagged</span></td>
+        </tr>
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/20">
+          <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">Comcast Xfinity Internet</td>
+          <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">Utilities</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-[10px]">Monthly</span></td>
+          <td class="py-2.5 px-3 text-right font-semibold font-mono text-slate-900 dark:text-white">-$79.99</td>
+          <td class="py-2.5 px-3 text-center text-slate-500 dark:text-slate-400 font-mono">25th of Month</td>
+        </tr>
+      `;
+    }
+
+    // Goals Page & Modal Management
+    function openAddGoalModal() {
+      document.getElementById('add-goal-name').value = '';
+      document.getElementById('add-goal-target').value = '';
+      document.getElementById('add-goal-current').value = '0';
+      document.getElementById('add-goal-category').value = 'Emergency Fund';
+      
+      const d = new Date();
+      d.setMonth(d.getMonth() + 6);
+      document.getElementById('add-goal-date').value = d.toISOString().split('T')[0];
+      
+      document.getElementById('add-goal-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAddGoalModal() {
+      document.getElementById('add-goal-modal').classList.add('hidden');
+    }
+
+    function submitNewGoal() {
+      const name = document.getElementById('add-goal-name').value.trim();
+      const target = parseFloat(document.getElementById('add-goal-target').value);
+      const current = parseFloat(document.getElementById('add-goal-current').value) || 0;
+      const category = document.getElementById('add-goal-category').value;
+      const date = document.getElementById('add-goal-date').value;
+
+      if (!name) {
+        alert('Please provide a name for this savings goal.');
+        return;
+      }
+      if (isNaN(target) || target <= 0) {
+        alert('Please enter a target amount greater than $0.');
+        return;
+      }
+
+      goals.push({
+        id: Date.now(),
+        name: name,
+        target: target,
+        current: Math.max(0, current),
+        category: category,
+        date: date || new Date().toISOString().split('T')[0]
+      });
+
+      saveState();
+      closeAddGoalModal();
+      renderGoals();
+    }
+
+    function renderGoals() {
+      const grid = document.getElementById('goals-grid');
+      if (!grid) return;
+
+      if (goals.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full p-12 text-center glass-card rounded-2xl space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto">
+              <i data-lucide="target" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-bold text-slate-900 dark:text-white text-base">No Active Savings Goals</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Define financial milestones like emergency funds, home down payments, or travel to track automated runway pace.</p>
+            <button onclick="openAddGoalModal()" class="mt-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i> Create First Goal
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = goals.map(g => {
+        const pct = Math.min(((g.current / g.target) * 100), 100).toFixed(1);
+        const rem = Math.max(g.target - g.current, 0).toFixed(2);
+        return `
+          <div class="glass-card p-6 rounded-2xl flex flex-col justify-between space-y-4 relative group">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">${g.category}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-500 dark:text-slate-400">${g.date}</span>
+                  <button onclick="deleteGoal(${g.id})" title="Delete Goal" class="text-slate-400 hover:text-rose-500 transition p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-base">${g.name}</h3>
+              <div class="mt-3 flex justify-between items-baseline font-mono">
+                <span class="text-2xl font-bold text-slate-900 dark:text-white">$${g.current.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">/ $${g.target.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+              </div>
+              <div class="mt-2 w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <div class="mt-2 flex justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+                <span>${pct}% Funded</span>
+                <span>$${rem} remaining</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+              <button onclick="contributeToGoal(${g.id}, 50)" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 flex items-center justify-center gap-1 transition">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-500"></i> +$50
+              </button>
+              <button onclick="contributeToGoal(${g.id}, 100)" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 flex items-center justify-center gap-1 transition">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-500"></i> +$100
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function contributeToGoal(id, amount = 100) {
+      const g = goals.find(x => x.id === id);
+      if (g) {
+        g.current = Math.min(g.target, g.current + amount);
+        saveState();
+        renderGoals();
+      }
+    }
+
+    function deleteGoal(id) {
+      goals = goals.filter(x => x.id !== id);
+      saveState();
+      renderGoals();
+    }
+
+    // Recommendations & Human Approval Flow
+    function renderRecommendations() {
+      const pending = recommendations.filter(r => r.status === 'PENDING');
+      document.getElementById('pending-recs-count').textContent = pending.length;
+      document.getElementById('audit-logs-count').textContent = auditLogs.length;
+
+      const paneActive = document.getElementById('rec-pane-active');
+      if (pending.length === 0) {
+        paneActive.innerHTML = '<div class="glass-card p-12 text-center rounded-2xl"><h3 class="font-bold text-slate-800 dark:text-white">All Clear! No Pending Actions.</h3></div>';
+      } else {
+        paneActive.innerHTML = pending.map(r => `
+          <div class="glass-card p-6 rounded-2xl space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">${r.severity} Priority</span>
+              ${r.savings > 0 ? `<span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-mono">Est. Savings: +$${r.savings.toFixed(2)}/mo</span>` : ''}
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white text-base">${r.title}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${r.description}</p>
+            </div>
+            <div class="p-3.5 sub-card rounded-xl text-xs text-slate-700 dark:text-slate-300">
+              <span class="font-semibold text-emerald-600 dark:text-emerald-400 text-[11px] block mb-1">AI Rationale:</span>
+              ${r.explanation}
+            </div>
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+              <span class="text-[11px] text-slate-400 italic">Requires user confirmation</span>
+              <div class="flex gap-2">
+                <button onclick="promptAction(${r.id}, 'DISMISSED')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">Dismiss</button>
+                <button onclick="promptAction(${r.id}, 'APPROVED')" class="px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-300 text-xs border border-blue-500/30">Approve</button>
+                <button onclick="promptAction(${r.id}, 'ACTED_ON')" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs shadow-sm">Confirm Acted On</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Audit Log
+      const tbody = document.getElementById('audit-table-body');
+      tbody.innerHTML = auditLogs.map(l => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/20">
+          <td class="py-3 px-4 font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">${l.timestamp}</td>
+          <td class="py-3 px-4 font-mono font-bold ${l.action === 'ACTED_ON' ? 'text-emerald-600 dark:text-emerald-400' : 'text-blue-600 dark:text-blue-400'}">${l.action}</td>
+          <td class="py-3 px-4 font-medium text-slate-800 dark:text-white">${l.rec_title}</td>
+          <td class="py-3 px-4 text-slate-500 dark:text-slate-400">${l.notes}</td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function switchRecTab(tab) {
+      if (tab === 'active') {
+        document.getElementById('rec-pane-active').classList.remove('hidden');
+        document.getElementById('rec-pane-audit').classList.add('hidden');
+        document.getElementById('rec-tab-active').className = "pb-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-2";
+        document.getElementById('rec-tab-audit').className = "pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center gap-2";
+      } else {
+        document.getElementById('rec-pane-active').classList.add('hidden');
+        document.getElementById('rec-pane-audit').classList.remove('hidden');
+        document.getElementById('rec-tab-active').className = "pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center gap-2";
+        document.getElementById('rec-tab-audit').className = "pb-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 flex items-center gap-2";
+      }
+      lucide.createIcons();
+    }
+
+    function promptAction(recId, action) {
+      const rec = recommendations.find(r => r.id === recId);
+      if (!rec) return;
+      selectedRecId = recId;
+      selectedAction = action;
+      document.getElementById('modal-rec-title').textContent = rec.title;
+      document.getElementById('modal-action-badge').textContent = action;
+      document.getElementById('modal-notes').value = '';
+      document.getElementById('approval-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('approval-modal').classList.add('hidden');
+    }
+
+    function confirmApprovalDecision() {
+      const rec = recommendations.find(r => r.id === selectedRecId);
+      if (!rec) return;
+      rec.status = selectedAction;
+      const notes = document.getElementById('modal-notes').value || `Confirmed ${selectedAction} via UI dialog.`;
+
+      auditLogs.unshift({
+        id: Date.now(),
+        timestamp: new Date().toLocaleString(),
+        action: selectedAction,
+        rec_title: rec.title,
+        notes: notes
+      });
+
+      localStorage.setItem('aegis_audit', JSON.stringify(auditLogs));
+      closeModal();
+      renderRecommendations();
+    }
+
+    // CSV Dropzone handler
+    function handleDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-emerald-500');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        processCSV(e.dataTransfer.files[0]);
+      }
+    }
+
+    function handleFileSelect(e) {
+      if (e.target.files && e.target.files[0]) {
+        processCSV(e.target.files[0]);
+      }
+    }
+
+    function processCSV(file) {
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const text = evt.target.result;
+        const lines = text.split('\n');
+        let count = 0;
+        lines.slice(1).forEach(line => {
+          const parts = line.split(',');
+          if (parts.length >= 3 && parts[0].trim()) {
+            const date = parts[0].trim();
+            const desc = parts[1].trim();
+            const amt = parseFloat(parts[2].trim());
+            const cat = parts[3] ? parts[3].trim() : 'Uncategorized';
+            if (!isNaN(amt)) {
+              transactions.push({
+                id: Date.now() + Math.random(),
+                date: date,
+                description: desc,
+                merchant: desc.split(' ')[0],
+                amount: amt,
+                category: cat
+              });
+              count++;
+            }
+          }
+        });
+        saveState();
+        document.getElementById('upload-result-msg').textContent = `Parsed and imported ${count} new transactions from ${file.name}.`;
+        document.getElementById('upload-result-box').classList.remove('hidden');
+        renderDashboard();
+        lucide.createIcons();
+      };
+      reader.readAsText(file);
+    }
+
+    function openAddTxModal() {
+      document.getElementById('add-tx-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('add-tx-desc').value = '';
+      document.getElementById('add-tx-amount').value = '';
+      document.getElementById('add-tx-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAddTxModal() {
+      document.getElementById('add-tx-modal').classList.add('hidden');
+    }
+
+    function submitNewTx() {
+      const date = document.getElementById('add-tx-date').value;
+      const desc = document.getElementById('add-tx-desc').value;
+      const amt = parseFloat(document.getElementById('add-tx-amount').value);
+      const cat = document.getElementById('add-tx-category').value;
+      if (!date || !desc || isNaN(amt)) return;
+
+      transactions.unshift({
+        id: Date.now(),
+        date: date,
+        description: desc,
+        merchant: desc.split(' ')[0],
+        amount: amt,
+        category: cat
+      });
+      saveState();
+      closeAddTxModal();
+      renderTransactions();
+    }
+
+    function resetToSampleData() {
+      transactions = [...DEFAULT_TRANSACTIONS];
+      goals = [...DEFAULT_GOALS];
+      saveState();
+      renderDashboard();
+      renderGoals();
+    }
+
+    function saveState() {
+      localStorage.setItem('aegis_txs', JSON.stringify(transactions));
+      localStorage.setItem('aegis_goals', JSON.stringify(goals));
+      localStorage.setItem('aegis_audit', JSON.stringify(auditLogs));
+    }
+
+    // Close menus on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const popover = document.getElementById('palette-popover');
+        if (popover) popover.classList.add('hidden');
+        closeModal();
+        closeAddTxModal();
+        closeAddGoalModal();
+      }
+    });
+
+    // Initialize application on load with Light Mode as Default & Active Theme Palette
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(currentTheme);
+      applyPalette(currentPaletteKey, customHexValue);
+      lucide.createIcons();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
